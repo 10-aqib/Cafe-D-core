@@ -84,6 +84,26 @@
     if (e.key === 'Escape') { panel.hidden = true; chat.setAttribute('aria-expanded', false); setMenu(false); }
   });
 
+  /* ---------- Shrimp layer (individual pieces, as in the video) ---------- */
+  // [left %, top %, rotation, mirrored, variant]
+  const SHRIMP = [
+    [4, 35, -10, false, 1], [26, 33, 12, true, 2], [48, 34, -6, false, 3], [68, 36, 15, true, 4],
+    [-4, 46, 8, true, 5], [17, 48, -12, false, 6], [39, 49, 6, true, 7], [60, 48, -8, false, 8], [77, 45, 12, true, 1],
+  ];
+  const fillShrimp = (wrap) => SHRIMP.map(([l, t, rot, flip, v]) => {
+    const img = new Image();
+    img.src = `assets/img/food/shrimp-${v}.webp`;
+    img.alt = '';
+    img.className = 'shrimp';
+    img.style.left = `${l}%`;
+    img.style.top = `${t}%`;
+    img.style.transform = `rotate(${rot}deg) scaleX(${flip ? -1 : 1})`;
+    wrap.appendChild(img);
+    return img;
+  });
+  const shrimpEls = fillShrimp($('.sandwich .shrimps'));
+  fillShrimp($('.final__sandwich .shrimps'));
+
   /* ---------- Scroll timeline ---------- */
   const sandwich = $('.sandwich');
   const sections = $$('.build > .sec');
@@ -93,7 +113,7 @@
   const isMobile = () => window.innerWidth <= 860;
 
   // Hero: the bottom roll rests on the right-hand linen card
-  const HERO_SCALE = () => (isMobile() ? 0.9 : 0.72);
+  const HERO_SCALE = () => (isMobile() ? 0.9 : 0.82);
   const heroX = () => {
     if (isMobile()) return 0;
     const card = $('.card--linen').getBoundingClientRect();
@@ -108,6 +128,7 @@
   };
 
   gsap.set(sandwich, { xPercent: -50, yPercent: -50 });
+  gsap.set('.sandwich .shrimp', { opacity: 0 });
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
@@ -125,9 +146,13 @@
     { x: heroX, y: heroY, scale: HERO_SCALE, rotation: -7 },
     { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.75, ease: 'power2.inOut' }, 0);
   tl.to('.hero__cards', { yPercent: -12, duration: 1 }, 0);
-  tl.fromTo('.shrimp-pile', { opacity: 1, y: () => -vh() * 1.15, rotation: -4 }, { y: 0, rotation: 0, duration: 0.38, ease: 'power2.in' }, 0.5);
-  tl.fromTo('.shrimp--1', { opacity: 1, y: () => -vh() * 1.3, rotation: -60 }, { y: 0, rotation: -18, duration: 0.36, ease: 'power2.in' }, 0.6);
-  tl.fromTo('.shrimp--2', { opacity: 1, y: () => -vh() * 1.4, rotation: 50 }, { y: 0, rotation: 14, duration: 0.36, ease: 'power2.in' }, 0.64);
+  shrimpEls.forEach((el, i) => {
+    const [, , rot, flip] = SHRIMP[i];
+    gsap.set(el, { scaleX: flip ? -1 : 1, rotation: rot });
+    tl.fromTo(el,
+      { opacity: 1, y: () => -vh() * (1.15 + (i % 3) * 0.12), rotation: rot - 70 + i * 15 },
+      { y: 0, rotation: rot, duration: 0.34, ease: 'power2.in' }, 0.48 + i * 0.022);
+  });
   tl.fromTo('.crumbs--l', { opacity: 0, x: 50, y: -10 }, { opacity: 1, x: 0, y: 0, duration: 0.1 }, 0.88);
   tl.fromTo('.crumbs--r', { opacity: 0, x: -50, y: -10 }, { opacity: 1, x: 0, y: 0, duration: 0.1 }, 0.9);
 

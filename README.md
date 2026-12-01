@@ -29,11 +29,14 @@ index.html
 css/style.css
 js/main.js               # Lenis smooth scroll, GSAP ScrollTrigger timeline, snapping, UI
 assets/vendor/           # gsap 3.12.5, ScrollTrigger, lenis 1.1.13 (vendored, no CDN needed)
-assets/img/              # menu photos (Unsplash) + favicon
-assets/img/layers/       # transparent WebP ingredient layers
-design-src/              # SVG sources for the layers
-scripts/build-assets.js  # regenerates the layers: node scripts/build-assets.js (needs playwright + ffmpeg)
+assets/img/food/         # photographic ingredient cut-outs (transparent WebP) + scene photos
+assets/img/              # menu photos (Unsplash), Faisal Mosque photo, favicon
 ```
+
+## Image credits
+- Faisal Mosque photo: Kabeer Khusroo, Wikimedia Commons, CC BY-SA 3.0 (edited: contrast/saturation). Credited in the footer.
+- Menu photos: Unsplash.
+- Ingredient cut-outs and the linen, bowl and sandwich scenes were generated with SDXL-Turbo (Stability AI Community License) and background-removed with rembg.
 
 ## Before going live
 - Set the real phone and WhatsApp numbers in the `CONTACT` object at the top of `js/main.js`, and replace `923000000000` / `+92 300 0000000` in `index.html`.

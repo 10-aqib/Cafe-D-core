@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="215" viewBox="0 0 600 215">
+<defs>
+  
+<filter id="bt" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="4" result="n"/>
+  <feDiffuseLighting in="n" surfaceScale="1.6" diffuseConstant="1.1" lighting-color="#fff" result="l">
+    <feDistantLight azimuth="235" elevation="60"/>
+  </feDiffuseLighting>
+  <feComposite in="l" in2="SourceGraphic" operator="in" result="lc"/>
+  <feBlend in="SourceGraphic" in2="lc" mode="multiply" result="t"/>
+  <feComponentTransfer in="t"><feFuncR type="linear" slope="1.12"/><feFuncG type="linear" slope="1.1"/><feFuncB type="linear" slope="1.06"/></feComponentTransfer>
+</filter>
+  
+<filter id="bs" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="3" seed="9" result="n"/>
+  <feDiffuseLighting in="n" surfaceScale="1.2" diffuseConstant="1.1" lighting-color="#fff" result="l">
+    <feDistantLight azimuth="235" elevation="60"/>
+  </feDiffuseLighting>
+  <feComposite in="l" in2="SourceGraphic" operator="in" result="lc"/>
+  <feBlend in="SourceGraphic" in2="lc" mode="multiply" result="t"/>
+  <feComponentTransfer in="t"><feFuncR type="linear" slope="1.12"/><feFuncG type="linear" slope="1.1"/><feFuncB type="linear" slope="1.06"/></feComponentTransfer>
+</filter>
+  <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#E6B068"/><stop offset=".55" stop-color="#C98839"/><stop offset="1" stop-color="#9C5D22"/>
+  </linearGradient>
+  <radialGradient id="top" cx="50%" cy="45%" r="62%">
+    <stop offset="0" stop-color="#F7D58F"/><stop offset=".55" stop-color="#EDB75F"/>
+    <stop offset=".85" stop-color="#D48A36"/><stop offset="1" stop-color="#A9601F"/>
+  </radialGradient>
+  <filter id="toast" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018 0.05" numOctaves="3" seed="21"/>
+    <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.28  0 0 0 0 0.06  0 0 0 -2.4 1.35"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+</defs>
+<path d="M8,78 C8,160 60,206 160,210 L440,210 C540,206 592,160 592,78 Z" fill="url(#side)" filter="url(#bs)"/>
+<ellipse cx="300" cy="78" rx="292" ry="66" fill="url(#top)" filter="url(#bt)"/>
+<ellipse cx="300" cy="78" rx="292" ry="66" fill="#000" filter="url(#toast)" opacity=".55"/>
+<ellipse cx="300" cy="78" rx="291" ry="65" fill="none" stroke="#8A4A16" stroke-opacity=".35" stroke-width="3"/>
+<ellipse cx="250" cy="62" rx="150" ry="22" fill="#fff" opacity=".12"/></svg>

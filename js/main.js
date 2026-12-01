@@ -84,38 +84,27 @@
     if (e.key === 'Escape') { panel.hidden = true; chat.setAttribute('aria-expanded', false); setMenu(false); }
   });
 
-  /* ---------- Build the prawn layer ---------- */
-  // [left %, top %, rotation, mirrored, variant]
-  const PRAWNS = [
-    [8, 33, 80, false, 2], [26, 31, -95, true, 1], [44, 30, 100, false, 3], [61, 32, -80, true, 2],
-    [-1, 40, -70, true, 3], [16, 41, 95, false, 1], [34, 39, -100, true, 2], [52, 40, 75, false, 1], [69, 41, -85, true, 3],
-    [3, 49, 105, false, 1], [22, 51, -75, true, 3], [41, 51, 85, false, 2], [60, 50, -105, true, 1], [76, 47, 70, false, 2],
-  ];
-  const prawnWrap = $('.prawns');
-  const prawnEls = PRAWNS.map(([l, t, , , v]) => {
-    const img = new Image();
-    img.src = `assets/img/layers/prawn-${v}.webp`;
-    img.alt = '';
-    img.className = 'prawn';
-    img.style.left = `${l}%`;
-    img.style.top = `${t}%`;
-    prawnWrap.appendChild(img);
-    return img;
-  });
-
   /* ---------- Scroll timeline ---------- */
   const sandwich = $('.sandwich');
   const sections = $$('.build > .sec');
+  const allSecs = $$('.sec');
   const units = sections.length - 1;
   const vh = () => window.innerHeight;
   const isMobile = () => window.innerWidth <= 860;
 
-  // Hero position: the bun sits on the right-hand linen card
-  const heroX = () => (isMobile() ? 0 : window.innerWidth * 0.395);
+  // Hero: the bottom roll rests on the right-hand linen card
+  const HERO_SCALE = () => (isMobile() ? 0.9 : 0.72);
+  const heroX = () => {
+    if (isMobile()) return 0;
+    const card = $('.card--linen').getBoundingClientRect();
+    return card.left + card.width * 0.55 - window.innerWidth / 2;
+  };
   const heroY = () => {
     if (isMobile()) return 0;
-    const h = sandwich.offsetWidth * (520 / 600);
-    return vh() * 0.49 - (vh() * 0.52 + (0.79 - 0.5) * h * 0.62);
+    const card = $('.card--linen').getBoundingClientRect();
+    const rb = $('.sandwich .roll-bottom');
+    const rollCenter = (rb.offsetTop + rb.offsetHeight / 2 - sandwich.offsetHeight / 2) * HERO_SCALE();
+    return card.top + window.scrollY + card.height * 0.58 - sandwich.offsetTop - rollCenter;
   };
 
   gsap.set(sandwich, { xPercent: -50, yPercent: -50 });
@@ -131,63 +120,59 @@
     },
   });
 
-  // Unit 0 — hero → golden: bun moves in, prawns rain down
+  // 0 → 1  hero → golden: roll slides in, shrimp drop on it
   tl.fromTo(sandwich,
-    { x: heroX, y: heroY, scale: () => (isMobile() ? 0.9 : 0.62), rotation: -9 },
-    { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.8, ease: 'power2.inOut' }, 0);
-  tl.to('.hero__cards', { yPercent: -10, duration: 1 }, 0);
-  tl.fromTo('.spread', { opacity: 0, scaleX: 0.6 }, { opacity: 1, scaleX: 1, duration: 0.15 }, 0.5);
-  prawnEls.forEach((el, i) => {
-    const [, , rot, flip] = PRAWNS[i];
-    gsap.set(el, { scaleX: flip ? -1 : 1 });
-    tl.fromTo(el,
-      { y: () => -vh() * 1.25, rotation: rot - 50 },
-      { y: 0, rotation: rot, duration: 0.34, ease: 'power2.in' }, 0.44 + i * 0.016);
-  });
-  tl.fromTo('.crumbs--l', { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.12 }, 0.86);
-  tl.fromTo('.crumbs--r', { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.12 }, 0.88);
+    { x: heroX, y: heroY, scale: HERO_SCALE, rotation: -7 },
+    { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.75, ease: 'power2.inOut' }, 0);
+  tl.to('.hero__cards', { yPercent: -12, duration: 1 }, 0);
+  tl.fromTo('.shrimp-pile', { opacity: 1, y: () => -vh() * 1.15, rotation: -4 }, { y: 0, rotation: 0, duration: 0.38, ease: 'power2.in' }, 0.5);
+  tl.fromTo('.shrimp--1', { opacity: 1, y: () => -vh() * 1.3, rotation: -60 }, { y: 0, rotation: -18, duration: 0.36, ease: 'power2.in' }, 0.6);
+  tl.fromTo('.shrimp--2', { opacity: 1, y: () => -vh() * 1.4, rotation: 50 }, { y: 0, rotation: 14, duration: 0.36, ease: 'power2.in' }, 0.64);
+  tl.fromTo('.crumbs--l', { opacity: 0, x: 50, y: -10 }, { opacity: 1, x: 0, y: 0, duration: 0.1 }, 0.88);
+  tl.fromTo('.crumbs--r', { opacity: 0, x: -50, y: -10 }, { opacity: 1, x: 0, y: 0, duration: 0.1 }, 0.9);
 
-  // Unit 1 — golden → sauced: sauce pours
-  tl.fromTo('.stream-wrap', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.25 }, 1.2);
-  tl.fromTo('.sauce', { opacity: 0, scale: 0.15 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'power1.out' }, 1.38);
-  tl.to('.stream-wrap', { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.25 }, 1.72);
+  // 1 → 2  golden → sauced: sauce pours from above
+  tl.fromTo('.pour-wrap', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.25 }, 1.15);
+  tl.fromTo('.sandwich .sauce', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'power1.out' }, 1.33);
+  tl.to('.pour-wrap', { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.25 }, 1.7);
 
-  // Unit 2 — sauced → fresh: lettuce + pickles
-  tl.fromTo('.lettuce', { opacity: 1, y: () => -vh() * 1.15 }, { y: 0, duration: 0.42, ease: 'power2.in' }, 2.34);
-  $$('.pickle').forEach((p, i) => {
-    tl.fromTo(p, { opacity: 1, y: () => -vh() * 1.2, rotation: -120 + i * 60 }, { y: 0, rotation: i * 25, duration: 0.4, ease: 'power2.in' }, 2.48 + i * 0.07);
+  // 2 → 3  sauced → fresh: lettuce + pickles
+  tl.fromTo('.sandwich .lettuce', { opacity: 1, y: () => -vh() * 1.15 }, { y: 0, duration: 0.42, ease: 'power2.in' }, 2.32);
+  $$('.sandwich .pickle').forEach((p, i) => {
+    tl.fromTo(p, { opacity: 1, y: () => -vh() * 1.2, rotation: -140 + i * 80 }, { y: 0, rotation: -12 + i * 20, duration: 0.4, ease: 'power2.in' }, 2.5 + i * 0.08);
   });
 
-  // Unit 3 — fresh → stacked: top bun
-  tl.fromTo('.bun-top', { opacity: 1, y: () => -vh() * 1.1, rotation: -6 }, { y: 0, rotation: 0, duration: 0.55, ease: 'power2.in' }, 3.3);
-  tl.fromTo(sandwich, { scaleY: 1 }, { scaleY: 0.97, duration: 0.05, yoyo: true, repeat: 1 }, 3.85);
+  // 3 → 4  fresh → stacked: top bun lands
+  tl.fromTo('.sandwich .bun-top', { opacity: 1, y: () => -vh() * 1.1, rotation: -5 }, { y: 0, rotation: 0, duration: 0.55, ease: 'power2.in' }, 3.3);
 
-  // Unit 4 — stacked → story
-  tl.to(sandwich, { scale: () => (isMobile() ? 0.8 : 0.82), y: () => (isMobile() ? vh() * 0.04 : -vh() * 0.06), duration: 0.6, ease: 'power1.inOut' }, 4.25);
-
-  // Unit 5 — story → final: plate slides in
-  tl.to(sandwich, { scale: 1, y: () => vh() * 0.02, duration: 0.6, ease: 'power1.inOut' }, 5.25);
-  tl.fromTo('.plate', { opacity: 0, y: () => vh() * 0.25 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 5.3);
-  tl.to('.crumbs', { opacity: 0, duration: 0.2 }, 5.3);
-
-  // Floating leaves
+  // Floating basil leaves
   $$('.leaf').forEach((leaf, i) => {
     tl.fromTo(leaf,
-      { y: () => vh() * (0.25 + i * 0.08), rotation: -30 + i * 40 },
-      { y: () => -vh() * (0.5 + i * 0.12), rotation: 60 + i * 50, duration: units }, 0);
+      { y: () => vh() * (0.3 + i * 0.08), rotation: -30 + i * 40 },
+      { y: () => -vh() * (0.4 + i * 0.12), rotation: 60 + i * 50, duration: units }, 0);
   });
-  tl.fromTo('.leaf', { opacity: 0 }, { opacity: 0.95, duration: 0.3 }, 0.65);
-  tl.to('.leaf', { opacity: 0, duration: 0.3 }, 4.2);
-  tl.to('.leaf', { opacity: 0.9, duration: 0.3 }, 5.4);
-  tl.set({}, {}, units); // keep timeline length exact
+  tl.fromTo('.leaf', { opacity: 0 }, { opacity: 0.95, duration: 0.25 }, 0.7);
+  tl.set({}, {}, units);
+
+  // Final section: plated sandwich rises in
+  gsap.fromTo('.final__dish', { y: () => vh() * 0.22, scale: 0.88 }, {
+    y: 0, scale: 1, ease: 'none',
+    scrollTrigger: { trigger: '#final', start: 'top bottom', end: 'top top', scrub: reduceMotion ? true : 0.8, invalidateOnRefresh: true },
+  });
+  gsap.fromTo('.story__side .photo', { y: () => vh() * 0.12 }, {
+    y: () => -vh() * 0.06, ease: 'none', stagger: 0.1,
+    scrollTrigger: { trigger: '#story', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
+  });
 
   /* ---------- Section reveals, nav theme, dots ---------- */
   const nav = $('.nav');
   const dots = $('.dots');
   const dotEls = $$('span', dots);
 
-  sections.forEach((sec, i) => {
+  allSecs.forEach((sec) => {
     ScrollTrigger.create({ trigger: sec, start: 'top 65%', end: 'bottom 35%', toggleClass: { targets: sec, className: 'is-in' } });
+    if (sec.dataset.index === undefined) return;
+    const i = +sec.dataset.index;
     ScrollTrigger.create({
       trigger: sec, start: 'top center', end: 'bottom center',
       onToggle: (s) => {
@@ -221,7 +206,7 @@
       clearTimeout(timer);
       timer = setTimeout(() => {
         const y = window.scrollY;
-        const tops = sections.map((s) => s.offsetTop + $('#build').offsetTop);
+        const tops = allSecs.map((s) => s.getBoundingClientRect().top + window.scrollY);
         const last = tops[tops.length - 1];
         if (y < -2 || y > last + 4) return;
         const nearest = tops.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
